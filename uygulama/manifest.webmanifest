@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Enjeksiyon takip",
+  "short_name": "Enjeksiyon",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F4F1",
+  "theme_color": "#2C7A38",
+  "icons": [
+    { "src": "resim/simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "resim/simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
