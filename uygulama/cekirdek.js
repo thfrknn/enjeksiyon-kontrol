@@ -26,7 +26,7 @@ var Cekirdek = (function () {
   var TOLERANS_DK = 120;          // vardiya bitişinden 2 saat önce ve sonra girilen form biten vardiyaya yazılır
   var EN_ESKI = 3 * GUN;          // daha eski vardiyaya form girilmez, denetleyici düzeltir
   var OTURUM = 14 * GUN;
-  var PIN_HAK = 5, PIN_KILIT = 10 * DK;
+  var PIN_HANE = 4, PIN_HAK = 5, PIN_KILIT = 10 * DK;
   var EN_COK_URETIM = 4000;       // bir formda bunun üstü uyarıdır
 
   function Hata(mesaj, kod) { this.mesaj = mesaj; this.kod = kod || 'GECERSIZ'; }
@@ -135,11 +135,11 @@ var Cekirdek = (function () {
     kisi.yanlis = 0;
     kisi.kilit_bitis = 0;
   }
-  function kolayPin(pin) { return /^(\d)\1{5}$/.test(pin) || '01234567890'.indexOf(pin) >= 0 || '09876543210'.indexOf(pin) >= 0; }
+  function kolayPin(pin) { return /^(\d)\1+$/.test(pin) || '01234567890'.indexOf(pin) >= 0 || '09876543210'.indexOf(pin) >= 0; }
   function geciciPin(o) {
     for (;;) {
       var h = o.ozet(o.rastgele()).replace(/\D/g, '');
-      if (h.length >= 6 && !kolayPin(h.slice(0, 6))) return h.slice(0, 6);
+      if (h.length >= PIN_HANE && !kolayPin(h.slice(0, PIN_HANE))) return h.slice(0, PIN_HANE);
     }
   }
   function oturumlariKapat(o, kisiNo, haric) {
@@ -189,7 +189,7 @@ var Cekirdek = (function () {
       o.db.guncelle('Kisiler', k);
       throw new Hata('Şimdiki PIN yanlış.');
     }
-    if (!/^\d{6}$/.test(yeni)) throw new Hata('Yeni PIN 6 rakam olmalı.');
+    if (!/^\d+$/.test(yeni) || yeni.length !== PIN_HANE) throw new Hata('Yeni PIN ' + PIN_HANE + ' rakam olmalı.');
     if (yeni === String(v.eski)) throw new Hata('Yeni PIN eskisinden farklı olmalı.');
     if (kolayPin(yeni)) throw new Hata('Bu PIN çok kolay, başka bir tane seç.');
     pinKur(o, k, yeni, false);
@@ -358,7 +358,7 @@ var Cekirdek = (function () {
   }
 
   return {
-    TABLOLAR: TABLOLAR, SAYILAR: SAYILAR, ROLLER: ROLLER, VARDIYALAR: VARDIYALAR, istek: istek, kur: kur, pinKur: pinKur,
+    TABLOLAR: TABLOLAR, SAYILAR: SAYILAR, ROLLER: ROLLER, VARDIYALAR: VARDIYALAR, PIN_HANE: PIN_HANE, istek: istek, kur: kur, pinKur: pinKur,
     vardiyaAni: vardiyaAni, otoVardiya: otoVardiya, vardiyaSecenekleri: vardiyaSecenekleri, formBak: formBak, cevrimDuzelt: cevrimDuzelt,
     tamSayi: tamSayi, saatYaz: saatYaz, gunYaz: gunYaz
   };

@@ -47,15 +47,15 @@ test('kurulumdan önce kapalı, bozuk istekte ayrıntı sızmaz', () => {
 test('kurulum, ilk yönetici, kişi ekleme ve form uçtan uca Sheet üzerinde çalışır', () => {
   const s = sahteGoogle();
   s.g.kurulum();
-  const [, no, pin] = /numarası (\d+), geçici PIN (\d{6})/.exec(s.gunluk[0]);
+  const [, no, pin] = /numarası (\d+), geçici PIN (\d{4}) /.exec(s.gunluk[0]);
   s.g.kurulum();
   esit.match(s.gunluk[1], /daha önce yapılmış/);
 
   const y = s.iste({ islem: 'giris', no, pin });
-  s.iste({ islem: 'pin_degistir', anahtar: y.anahtar, eski: pin, yeni: '582914' });
+  s.iste({ islem: 'pin_degistir', anahtar: y.anahtar, eski: pin, yeni: '5829' });
   const k = s.iste({ islem: 'kisi_ekle', anahtar: y.anahtar, ad: 'Operatör 201', rol: 'OPERATOR' });
   const o = s.iste({ islem: 'giris', no: k.no, pin: k.gecici_pin });
-  s.iste({ islem: 'pin_degistir', anahtar: o.anahtar, eski: k.gecici_pin, yeni: '739251' });
+  s.iste({ islem: 'pin_degistir', anahtar: o.anahtar, eski: k.gecici_pin, yeni: '7392' });
   const l = s.iste({ islem: 'form_ac', anahtar: o.anahtar });
   esit.equal(l.makineler.length, 13);
   esit.deepEqual([l.makineler[0].marka, l.makineler[3].marka, l.makineler[12].marka, l.makineler[0].son_sayac], ['Yizumi', 'Haitian', 'Ekin', '']);
@@ -72,5 +72,5 @@ test('kurulum, ilk yönetici, kişi ekleme ve form uçtan uca Sheet üzerinde ç
   esit.equal(s2.makineler[12].son_sayac, 905);
   esit.deepEqual(s2.benim, [13]);
   const hepsi = JSON.stringify(Object.values(s.sayfalar).map(x => x.d));
-  for (const gizli of [pin, k.gecici_pin, '582914', '739251', o.anahtar, y.anahtar]) esit.ok(!hepsi.includes(gizli));
+  for (const gizli of [pin, k.gecici_pin, '5829', '7392', o.anahtar, y.anahtar]) esit.ok(!hepsi.includes(gizli));
 });

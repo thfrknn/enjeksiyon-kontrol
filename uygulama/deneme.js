@@ -2,7 +2,7 @@
    Buradaki kişiler ve PIN uydurmadır. Sunucu adresi yazılınca bu dosya kullanılmaz. */
 var Deneme = (function () {
   'use strict';
-  var YER = 'enj_deneme', PIN = '246810';
+  var YER = 'enj_deneme', PIN = '2468';
   var KISILER = [['Operatör 201', 'OPERATOR'], ['Operatör 202', 'OPERATOR'], ['Meydancı 101', 'MEYDANCI'], ['Denetleyici 401', 'DENETLEYICI']];
 
   /** Bellekte tablo; kaydet verilirse her değişiklikte çağrılır. Testler de bunu kullanır. */

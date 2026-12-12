@@ -31,6 +31,11 @@ label, legend { font-weight: 600; padding: 0; }
 .giris { width: 100%; height: 56px; padding: 0 14px; border: 2px solid var(--cizgi2); border-radius: 12px; background: #fff; color: var(--yazi); font: 18px var(--govde-tipi); }
 .giris.buyuk { height: 60px; font-size: 22px; font-weight: 600; }
 .giris.pin { letter-spacing: 6px; }
+.pin-satir { position: relative; }
+.pin-satir .giris { padding-right: 96px; }
+.dugme.goz { position: absolute; right: 6px; top: 6px; min-height: 48px; padding: 0 12px; background: transparent; color: var(--koyu); }
+.isaret { min-height: 44px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.isaret input { width: 24px; height: 24px; margin: 0; accent-color: var(--yesil); }
 .giris.orta { text-align: center; }
 .dugme { min-height: 56px; padding: 8px 16px; border: 2px solid transparent; border-radius: 12px; font: 600 16px var(--govde-tipi); cursor: pointer; }
 .dugme.ana { min-height: 62px; background: var(--yesil); color: #fff; font-size: 19px; font-weight: 700; }

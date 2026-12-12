@@ -5,7 +5,7 @@ const C = global.Cekirdek = require('../uygulama/cekirdek.js');
 const { ortamKur } = require('../uygulama/deneme.js');
 
 const an = (gun, saat) => Date.parse(gun + 'T' + saat + ':00+03:00');
-const PIN = '246810';
+const PIN = '2468';
 
 function kurulu(gun = '2026-12-12', saat = '16:40') {
   let t = an(gun, saat);
@@ -100,7 +100,7 @@ test('makineye takılı kalıp varsa operatörün seçimi değil o yazılır', (
 
 test('5 yanlış PIN kilitler, süre dolunca açılır; olmayan numara da aynı mesajı verir', () => {
   const o = kurulu(), dene = pin => C.istek(o, { islem: 'giris', no: '201', pin });
-  for (let i = 0; i < 5; i++) esit.equal(dene('000000').kod, 'HATALI');
+  for (let i = 0; i < 5; i++) esit.equal(dene('0000').kod, 'HATALI');
   esit.equal(dene(PIN).kod, 'KILITLI');
   esit.equal(C.istek(o, { islem: 'giris', no: '999', pin: PIN }).hata, 'Numara ya da PIN yanlış.');
   o.saat('2026-12-12', '16:51');
@@ -127,8 +127,11 @@ test('ilk yönetici geçici PIN ile girer, değiştirmeden iş yapamaz; kişi ek
   esit.equal(a.pin_degismeli, true);
   const y = v => C.istek(o, { anahtar: a.anahtar, ...v });
   esit.equal(y({ islem: 'kisiler' }).kod, 'PIN_DEGISMELI');
-  esit.match(y({ islem: 'pin_degistir', eski: gecici_pin, yeni: '123456' }).hata, /kolay/);
-  esit.equal(y({ islem: 'pin_degistir', eski: gecici_pin, yeni: '582914' }).pin_degismeli, false);
+  esit.match(y({ islem: 'pin_degistir', eski: gecici_pin, yeni: '1234' }).hata, /kolay/);
+  esit.match(y({ islem: 'pin_degistir', eski: gecici_pin, yeni: '7777' }).hata, /kolay/);
+  for (const yeni of ['582', '58291', '582914', '58a9', '']) esit.match(y({ islem: 'pin_degistir', eski: gecici_pin, yeni }).hata, /4 rakam/);
+  esit.match(gecici_pin, /^\d{4}$/);
+  esit.equal(y({ islem: 'pin_degistir', eski: gecici_pin, yeni: '5829' }).pin_degismeli, false);
   const yeni = y({ islem: 'kisi_ekle', ad: '=HYPERLINK("x") Deneme', rol: 'OPERATOR' });
   esit.equal(yeni.no, '203');
   esit.ok(!o.veri.Kisiler.at(-1).ad.startsWith('='));

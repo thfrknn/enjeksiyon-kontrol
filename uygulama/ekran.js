@@ -27,6 +27,25 @@
     var g = el('input', o);
     return { giris: g, kutu: el('div', { class: 'alan' }, [el('label', { for: id, metin: etiket }), g]) };
   }
+  /** PIN alanı: yanındaki düğme rakamları gösterir, bir daha basınca gizler. */
+  function pinAlani(id, etiket, tamamla, hane) {
+    var a = alan(id, etiket, { type: 'password', inputmode: 'numeric', maxlength: hane, autocomplete: tamamla, class: 'giris buyuk pin' });
+    var goz = dugme('Göster', 'goz', function () {
+      var acik = a.giris.type === 'text';
+      a.giris.type = acik ? 'password' : 'text';
+      goz.textContent = acik ? 'Göster' : 'Gizle';
+      goz.setAttribute('aria-label', acik ? 'PIN\'i göster' : 'PIN\'i gizle');
+    });
+    goz.setAttribute('aria-label', 'PIN\'i göster');
+    a.kutu.appendChild(el('div', { class: 'pin-satir' }, [a.giris, goz]));
+    return a;
+  }
+  /** PIN uygulamada saklanmaz, cihazın şifre kasasına verilir; cihaz kişiye sorar, sonraki girişte kendisi doldurur. */
+  var KASA_VAR = !!(window.PasswordCredential && navigator.credentials), kaydedilsin = false;
+  function kasayaVer(no, pin) {
+    if (!kaydedilsin) return;
+    try { navigator.credentials.store(new PasswordCredential({ id: no, password: pin, name: oturum.ad })).catch(function () {}); } catch (h) { /* kaydedilemezse giriş yine sürer */ }
+  }
   function ust() {
     return el('header', { class: 'ust' }, [
       el('img', { src: 'resim/logo.webp', alt: 'Rulmaksan', class: 'logo' }), el('strong', { metin: 'Enjeksiyon takip' }),
@@ -48,7 +67,8 @@
     var an = Cekirdek.vardiyaAni(Hat.simdi()).vardiya, v = Cekirdek.VARDIYALAR[an];
     function saat(s) { return (s % 24 < 10 ? '0' : '') + s % 24 + ':00'; }
     var no = alan('no', 'Personel numaran', { inputmode: 'numeric', autocomplete: 'username', placeholder: 'Örnek: 201', class: 'giris buyuk' });
-    var pin = alan('pin', 'PIN, 6 rakam', { type: 'password', inputmode: 'numeric', maxlength: 6, autocomplete: 'current-password', class: 'giris buyuk pin' });
+    // Eskiden 6 haneli PIN verilmişti: ilk girişte o da yazılabilsin diye alan 6 rakam alır
+    var pin = pinAlani('pin', 'PIN, ' + Cekirdek.PIN_HANE + ' rakam', 'current-password', 6), kaydet = el('input', { type: 'checkbox', id: 'kaydet' });
     var yer = el('div', {}, [mesaj ? haber('hata', mesaj) : null]), gir = el('button', { type: 'submit', class: 'dugme ana', metin: 'Giriş yap' });
     goster([
       el('header', { class: 'karsilama' }, [el('img', { src: 'resim/logo.webp', alt: 'Rulmaksan', class: 'logo iri' }),
@@ -60,17 +80,21 @@
         Hat.giris(no.giris.value.trim(), pin.giris.value).then(function (c) {
           if (c.hata) { gir.disabled = false; gir.textContent = 'Giriş yap'; pin.giris.value = ''; yer.replaceChildren(haber('hata', c.hata)); return; }
           oturum = c;
+          kaydedilsin = kaydet.checked;
+          if (!c.pin_degismeli) kasayaVer(c.no, pin.giris.value);  // geçici PIN kaydedilmez, yenisi kaydedilir
           ac();
         });
-      } }, [no.kutu, pin.kutu, yer, gir,
+      } }, [no.kutu, pin.kutu,
+        KASA_VAR ? el('label', { class: 'isaret', for: 'kaydet' }, [kaydet, 'PIN\'imi bu cihazda kaydet'])
+          : el('p', { class: 'soluk', metin: 'PIN\'ini kaydetmek istersen telefonun sorduğunda Kaydet\'e bas.' }),
+        yer, gir,
         el('p', { class: 'soluk', metin: 'PIN\'ini unuttuysan yöneticin yenisini verir. 5 yanlış denemede giriş 10 dakika kapanır.' }), denemeNotu()])
     ]);
   }
 
   function pinEkrani() {
-    var t = { type: 'password', inputmode: 'numeric', maxlength: 6, class: 'giris buyuk pin' };
-    var eski = alan('eski', 'Sana verilen PIN', t), yeni = alan('yeni', 'Yeni PIN, 6 rakam', t), tekrar = alan('tekrar', 'Yeni PIN, bir daha', t), yer = el('div');
-    eski.giris.autocomplete = 'current-password'; yeni.giris.autocomplete = tekrar.giris.autocomplete = 'new-password';
+    var eski = pinAlani('eski', 'Sana verilen PIN', 'current-password', 6), yer = el('div');
+    var yeni = pinAlani('yeni', 'Yeni PIN, ' + Cekirdek.PIN_HANE + ' rakam', 'new-password', Cekirdek.PIN_HANE), tekrar = pinAlani('tekrar', 'Yeni PIN, bir daha', 'new-password', Cekirdek.PIN_HANE);
     goster([ust(), el('form', { class: 'govde dar', onsubmit: function (e) {
       e.preventDefault();
       if (yeni.giris.value !== tekrar.giris.value) { yer.replaceChildren(haber('hata', 'İki yeni PIN aynı değil.')); return; }
@@ -79,6 +103,7 @@
         if (c.hata) { yer.replaceChildren(haber('hata', c.hata)); return; }
         oturum.pin_degismeli = false;
         Hat.yaz('enj_oturum', oturum);
+        kasayaVer(oturum.no, yeni.giris.value);
         ac();
       });
     } }, [el('h1', { metin: 'PIN\'ini değiştir' }), el('p', { class: 'soluk', metin: 'Yalnız senin bileceğin bir PIN seç.' }), eski.kutu, yeni.kutu, tekrar.kutu, yer,

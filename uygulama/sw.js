@@ -1,5 +1,5 @@
 /* Uygulama bağlantı yokken de açılsın. Önce ağ, olmazsa saklanan kopya; sunucu cevapları saklanmaz. */
-var KASA = 'enjeksiyon-1';
+var KASA = 'enjeksiyon-2';
 var DOSYALAR = ['./', 'ekran.css', 'ayar.js', 'cekirdek.js', 'deneme.js', 'hat.js', 'ekran.js', 'manifest.webmanifest', 'resim/logo.webp', 'resim/yizumi.webp',
   'resim/haitian.webp', 'resim/ekin.webp', 'resim/simge-192.png'];
 self.addEventListener('install', function (e) {
